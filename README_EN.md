@@ -1,46 +1,34 @@
-<p align="center">
-  <img src="frontend/app_icon.png" width="96" height="96" alt="PaperWriter Studio Icon">
-</p>
+<div align="center">
 
-<h1 align="center">PaperWriter Studio</h1>
+<img src="frontend/app_icon.png" width="76" height="76" alt="PaperWriter Studio">
 
-<p align="center">
-  <strong>Local-First Bilingual Academic Paper Writing, Inline AI Annotation &amp; One-Click LaTeX Studio</strong><br>
-  Open-sourced as both a <strong>Cross-Platform Web App</strong> and a <strong>Native macOS Desktop App (Swift + WKWebView)</strong>
-</p>
+# PaperWriter Studio
 
-<p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong>
-</p>
+**Local-First Bilingual Academic Paper Writing, Inline AI Annotation & LaTeX Studio**  
+Zero runtime dependencies · Open-sourced as both **Cross-Platform Web App** & **Native macOS App**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.9%2B_(Zero_Runtime_Deps)-3776AB?logo=python&logoColor=white" alt="Python 3.9+">
-  <img src="https://img.shields.io/badge/Web-macOS_%7C_Linux_%7C_Windows-0F766E" alt="Cross-platform Web">
-  <img src="https://img.shields.io/badge/macOS-Native_Swift_App_(13.0%2B)-000000?logo=apple&logoColor=white" alt="macOS Native App">
-  <img src="https://img.shields.io/badge/PDF-Offline_PDF.js_%2B_SyncTeX-2563EB" alt="Offline PDF.js">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
-</p>
+[简体中文](README.md) · **English**
+
+[![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib-3776AB?style=flat-square&logo=python&logoColor=white)](#quick-start)
+[![macOS](https://img.shields.io/badge/macOS-Native_Swift_App-111827?style=flat-square&logo=apple&logoColor=white)](#native-macos-app)
+[![Web](https://img.shields.io/badge/Web-macOS_%7C_Linux_%7C_Windows-0F766E?style=flat-square)](#cross-platform-web-app)
+[![License](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
+
+<br>
+
+<img src="examples/acl-demo/figures/workflow.png" width="90%" alt="PaperWriter Studio Workflow">
+
+</div>
 
 ---
 
-## Overview
+## Highlights
 
-**PaperWriter Studio** is a local, privacy-preserving academic writing workbench designed for researchers who draft ideas in Chinese (or native notes) while maintaining English LaTeX manuscripts for venues like ACL, EMNLP, NeurIPS, ICML, and CVPR.
-
-It runs **100% locally with zero third-party Python runtime dependencies**, keeping unpublished papers strictly on your machine while bridging your manuscript with any AI coding assistant (Claude Code, Cursor, Codex, Antigravity, Gemini CLI, etc.).
-
-<p align="center">
-  <img src="examples/acl-demo/figures/workflow.png" width="88%" alt="PaperWriter Studio Workflow">
-</p>
-
-### Key Features
-
-- **Multi-Project Library & Real Nested Folder Categories**: Organize papers under `library/` into nested categories (e.g., `ACL 2026/Agents`), drag-and-drop project cards to categorize, create new bilingual papers from scratch, or **link existing local LaTeX directories in-place** (unlinking never deletes your original files).
-- **1:1 `@block` Bilingual Alignment**: Pair `zh/*.md` (`<!-- @block: id -->`) with `sections/*.tex` (`% @block: id`) paragraph-by-paragraph. Edits in Chinese are automatically diffed against a sync baseline and flagged as pending English sync.
-- **Inline Highlight Annotations & One-Click AI Sync Prompt**: Highlight any phrase inside a paragraph to attach structured revision comments (`studio/annotations.json`). Click **Copy AI Sync Prompt** to package the project path, open annotations, and dirty blocks into a single instruction for your AI coding assistant. Returning focus to the window automatically reloads disk edits, AI `resolution_note` explanations, and the newly compiled PDF.
-- **Offline PDF.js Rendering & 3-Way Synchronized Scrolling**: Bundled offline Mozilla PDF.js v4 with Retina HiDPI rendering, selectable text layer, and HTTP byte-range streaming. Combines `latexmk -synctex=1` anchors with browser-side text-geometry fallback for smooth **Chinese ↔ LaTeX ↔ PDF** sync.
-- **Full In-Project File Tree Explorer**: Browse and edit `main.tex`, `references.bib`, `.sty`, `sections/`, `zh/`, and `figures/`, create paired bilingual sections with one click, preview figure images/PDFs in a high-res modal, drag-and-drop files, and reveal files in Finder / File Explorer.
-- **Both Web & Native macOS App Included**: Runs in any modern browser on macOS/Linux/Windows, or as a native Swift + `WKWebView` macOS desktop app (`PaperWriter.app`).
+- **Multi-Project Library & Real Nested Categories**: Organize manuscripts under `library/`, drag-and-drop into nested folders, create new papers, or **link existing LaTeX directories in-place** (unlinking never deletes your files).
+- **1:1 `@block` Bilingual Alignment**: Pair `zh/*.md` (`<!-- @block: id -->`) with `sections/*.tex` (`% @block: id`) using standard comments—100% compatible with Overleaf and LaTeX compilers, with automatic dirty-block tracking.
+- **Inline Annotations & One-Click AI Sync**: Highlight phrases to attach revision notes (`studio/annotations.json`), copy a single structured prompt for Claude Code / Cursor / Codex / Antigravity, and auto-reload edits, AI `resolution_note`s, and compiled PDF on window focus.
+- **Offline PDF.js + 3-Way Sync**: Bundled offline Mozilla PDF.js v4 with Retina rendering, `latexmk -synctex=1` anchors, and text-geometry fallback for smooth **Chinese ↔ LaTeX ↔ PDF** scrolling.
+- **In-Paper File Tree**: Edit `main.tex`, `references.bib`, `.sty`, create paired bilingual sections, preview `figures/` images/PDFs, and reveal files in Finder / File Explorer.
 
 ---
 
@@ -51,81 +39,66 @@ git clone https://github.com/chidaic/PaperWriter.git
 cd PaperWriter
 ```
 
-### Option 1: Cross-Platform Web Version (macOS / Linux / Windows)
+> Uses **Python 3.9+ standard library only** (no `pip install` or Node.js). First launch automatically copies [`examples/acl-demo`](examples/acl-demo) into `library/acl-demo`.
 
-**macOS / Linux:**
-```bash
-./run.sh --web 8788
-# Open http://127.0.0.1:8788 in your browser
-```
-
-**Windows (PowerShell):**
-```powershell
-$env:PYTHONPATH = "backend"
-python -m paper_writer.server --host 127.0.0.1 --port 8788
-```
-
-**Custom Options:**
-```bash
-PYTHONPATH=backend python3 -m paper_writer.server \
-  --host 127.0.0.1 \
-  --port 8788 \
-  --project-dir /path/to/your-latex-paper \
-  --library-dir /path/to/your-library
-```
-
-### Option 2: Native macOS Desktop App (`PaperWriter.app`)
+### Native macOS App
 
 Requires macOS 13.0+ and Xcode Command Line Tools (`xcode-select --install`).
 
-**Repo-linked build (auto-builds & launches):**
 ```bash
+# Repo-linked build (auto-builds & launches PaperWriter.app)
 ./run.sh
-```
-Or build explicitly:
-```bash
-bash desktop_shell/build_app.sh
-open PaperWriter.app
-```
 
-**Standalone portable `.app` (drag into `/Applications`):**
-```bash
+# Standalone portable .app (bundle everything inside Resources; drag to /Applications)
 bash desktop_shell/build_app.sh --standalone
 ```
-Standalone bundles embed `backend/`, `frontend/`, and `examples/` inside `Contents/Resources/` and store user data in `~/Library/Application Support/PaperWriter/` (logs in `~/Library/Logs/PaperWriter.log`).
 
-### LaTeX Toolchain Setup (Optional, for One-Click PDF Compile)
-
-Install any TeX distribution providing `latexmk` and `pdflatex` (e.g., [MacTeX](https://www.tug.org/mactex/), [TeX Live](https://www.tug.org/texlive/), [TinyTeX](https://yihui.org/tinytex/), or [MiKTeX](https://miktex.org/)). PaperWriter auto-detects common TeX paths (`/Library/TeX/texbin`, `~/texlive/*/bin/*`, `/usr/local/texlive/*/bin/*`, `PATH`), or you can set a custom directory in the top-right **Settings** modal.
-
----
-
-## Usage Guide
-
-1. **Built-in ACL Starter Demo**: On first launch with an empty `library/`, PaperWriter automatically copies [`examples/acl-demo/`](examples/acl-demo) into `library/acl-demo/` so you can immediately explore a two-column ACL-style paper with 7 aligned sections, example annotations, a workflow diagram, and a precompiled PDF without modifying git-tracked files.
-2. **Add Your Own Paper**: Open the **Projects** tab in the left sidebar → click **`+ 项目`** → either link an existing local LaTeX directory in-place (safe: unlinking never touches your files), copy it into `library/`, or scaffold a brand-new bilingual paper.
-3. **`@block` Alignment Convention**:
-   - In `sections/<sec>.tex`, mark paragraphs with `% @block: <id>`.
-   - In `zh/<sec>.md`, mark matching blocks with `<!-- @block: <id> -->`.
-   - Standard LaTeX compilers ignore `%` comments and Markdown renderers ignore HTML comments, so your source remains 100% compatible with Overleaf and venue submission systems.
-4. **Edit, Annotate & Sync with AI**:
-   - Switch freely among **Chinese + PDF**, **Chinese + LaTeX**, and **3-Pane** layouts.
-   - Edit Chinese blocks directly (flagged as dirty) or highlight phrases and click **`+ 批注`** to leave targeted revision notes.
-   - Click **Copy AI Sync Prompt** in the top bar and paste into Claude Code / Cursor / Codex / Antigravity / Gemini CLI. Once the AI updates your files, compiles `main.pdf`, and writes `resolution_note` back to `studio/annotations.json`, switch back to PaperWriter to auto-reload everything from disk.
-5. **Shortcuts**: `Cmd/Ctrl + S` (Save all), `Cmd/Ctrl + Enter` (Compile PDF), `Cmd/Ctrl + R` (Reload from disk), `Cmd + O` (macOS native folder picker), `Esc` (Close modal).
-
----
-
-## Development & Testing
+### Cross-Platform Web App
 
 ```bash
-uv sync
-uv run pytest -v
+# macOS / Linux (open http://127.0.0.1:8788)
+./run.sh --web 8788
+
+# Directly link a local LaTeX paper directory
+./run.sh --web 8788 --project-dir /path/to/your-paper
 ```
+
+```powershell
+# Windows (PowerShell)
+$env:PYTHONPATH = "backend"; python -m paper_writer.server --host 127.0.0.1 --port 8788
+```
+
+### LaTeX Toolchain (Optional, for One-Click Compile)
+
+Install any TeX distribution with `latexmk` ([MacTeX](https://www.tug.org/mactex/), [TinyTeX](https://yihui.org/tinytex/), [TeX Live](https://www.tug.org/texlive/), or [MiKTeX](https://miktex.org/)). Common TeX paths are auto-detected or configurable in **Settings**.
 
 ---
 
-## License & Third-Party Notices
+## Workflow in 4 Steps
 
-- Released under the [MIT License](LICENSE).
-- Embedded offline PDF viewer uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js) under the Apache License 2.0.
+1. **Add a Paper**: Open **Projects → `+ 项目`** to link an existing local LaTeX folder in-place, copy it into `library/`, or scaffold a new bilingual paper.
+2. **Align with `@block`**: Mark matching blocks via `% @block: <id>` in `sections/*.tex` and `<!-- @block: <id> -->` in `zh/*.md`.
+3. **Annotate & Sync with AI**: Edit Chinese cards directly or highlight text to add annotations → click **Copy AI Sync Prompt** → paste into your AI coding assistant → switch back to auto-reload updated text, `resolution_note`s, and PDF.
+4. **Preview & Navigate**: Switch among **Chinese + PDF**, **Chinese + LaTeX**, and **3-Pane** views; toggle 3-way sync anytime; browse and preview `figures/` via the **File Tree** tab.
+
+---
+
+## Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Cmd/Ctrl + S` | Save all unsaved editors |
+| `Cmd/Ctrl + Enter` | Compile PDF via `latexmk -synctex=1` |
+| `Cmd/Ctrl + R` | Force reload files, annotations, and PDF from disk |
+| `Cmd + O` (macOS App) | Open native folder picker to link a paper |
+| `Esc` | Close active modal |
+
+---
+
+## Development & License
+
+```bash
+uv sync && uv run pytest -v
+```
+
+Released under the [MIT License](LICENSE). Embedded offline viewer powered by [Mozilla PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0).
