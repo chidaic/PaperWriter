@@ -1,0 +1,16 @@
+% @block: method-title
+\section{Method}
+
+% @block: method-p1
+Each section $s \in \mathcal{S}$ in a PaperWriter project consists of an ordered sequence of blocks $B_s = \{(b_i, z_i, e_i)\}_{i=1}^{n_s}$, where $b_i$ is a unique block identifier, $z_i$ is the Chinese Markdown text in \texttt{zh/$s$.md}, and $e_i$ is the aligned \LaTeX{} source in \texttt{sections/$s$.tex}. Whenever an author edits $z_i$ locally, the backend compares the updated text against the stored synchronization baseline $\hat{z}_i$ and flags $b_i$ as pending synchronization whenever $z_i \neq \hat{z}_i$.
+
+% @block: method-fig
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{workflow.png}
+  \caption{Overview of the block-aligned bilingual drafting loop in PaperWriter Studio: Chinese editing and inline annotations feed deterministic AI updates to \LaTeX{} source and compiled PDF.}
+  \label{fig:workflow}
+\end{figure}
+
+% @block: method-p2
+As illustrated in Figure~\ref{fig:workflow}, authors can also highlight any phrase within a Chinese block and attach a structured annotation containing the quoted span, revision request, and lifecycle status (\texttt{open} or \texttt{resolved}). Clicking \emph{Copy AI Sync Prompt} packages the active project path, pending dirty blocks, and open annotations into a single instruction ready for an AI coding assistant. Once the assistant updates the \LaTeX{} and Markdown files, recompiles \texttt{main.pdf}, and records a \texttt{resolution\_note}, returning focus to PaperWriter automatically reloads all updated files from disk.

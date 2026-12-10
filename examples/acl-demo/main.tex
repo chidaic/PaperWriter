@@ -1,0 +1,47 @@
+% ACL-style Two-Column Bilingual Paper Template for PaperWriter Studio
+% Tip: For official ACL ARR submissions, replace the layout preamble below with:
+%   \usepackage[review]{acl}
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\rmdefault}{ptm}
+\usepackage{latexsym}
+\usepackage[margin=0.85in,columnsep=0.28in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+\graphicspath{{figures/}}
+\sloppy
+
+\title{\textbf{Structure-Aware Bilingual Drafting for Scientific Writing:\\An ACL-Style Example Template}}
+
+\author{
+  Anonymous ACL Submission \\
+  \texttt{anonymous@example.org}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/related_work}
+\input{sections/conclusion}
+\input{sections/limitations}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

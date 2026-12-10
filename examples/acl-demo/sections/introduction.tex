@@ -1,0 +1,11 @@
+% @block: intro-title
+\section{Introduction}
+
+% @block: intro-p1
+Preparing submissions for venues such as ACL, EMNLP, and NeurIPS requires iterating simultaneously on scientific claims, quantitative evidence, and tight page budgets. Although modern neural language models \cite{vaswani2017attention,devlin2019bert,brown2020language} have lowered the barrier to English polishing, ad-hoc copy-pasting between chat windows and \LaTeX{} editors frequently introduces citation drift, broken math macros, and unrecorded edits.
+
+% @block: intro-p2
+To address this friction, this template organizes every section into paired bilingual blocks using lightweight comment markers (\texttt{<!-{}- @block: id -{}-\textgreater} in Markdown and \texttt{\% @block: id} in \LaTeX{}). Each block acts as a stable unit for editing, dirty-state tracking, and inline annotation, enabling both human authors and AI assistants to synchronize revisions deterministically without losing document structure.
+
+% @block: intro-p3
+Specifically, this demonstration illustrates three core practices: (1) maintaining a 1:1 correspondence between \texttt{zh/*.md} and \texttt{sections/*.tex}; (2) capturing targeted feedback with highlighted inline annotations stored in \texttt{studio/annotations.json}; and (3) pairing \texttt{latexmk -synctex=1} compilation with three-way synchronized scrolling across Chinese prose, \LaTeX{} source, and rendered PDF pages.

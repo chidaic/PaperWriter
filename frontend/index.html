@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperWriter Studio · 双语论文写作工作台</title>
+<link rel="icon" type="image/png" href="/app_icon.png">
+<link rel="stylesheet" href="/static/vendor/pdfjs/pdf_viewer.css">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <button type="button" id="toggleSidebarBtn" class="btn btn-xs btn-dark" title="展开/收起侧栏">目录</button>
+      <div class="brand-trigger" id="brandProjectTrigger" title="点击管理或切换论文项目">
+        <img src="/app_icon.png" class="brand-icon-img" alt="PaperWriter">
+        <span class="brand-title" id="brandTitle">PaperWriter</span>
+        <span class="brand-sub" id="brandSub">双语工作台</span>
+      </div>
+    </div>
+
+    <div class="segmented" id="layoutModeGroup" title="切换工作台视图">
+      <button type="button" data-mode="zh-pdf" class="active">中文 + PDF</button>
+      <button type="button" data-mode="zh-tex">中文 + LaTeX</button>
+      <button type="button" data-mode="three">三栏同屏</button>
+    </div>
+
+    <div class="top-actions">
+      <span id="saveStatePill" class="pill pill-ok">已保存</span>
+      <button type="button" id="dirtyCountPill" class="pill pill-dirty" title="点击跳转到下一处待同步英文的中文改动">待同步改动: 0</button>
+      <button type="button" id="annCountPill" class="pill pill-ann" title="查看全部批注列表">未处理批注: 0</button>
+      <button type="button" id="refreshDiskBtn" class="btn btn-dark" title="从本地磁盘重新加载最新文件、批注与 PDF (⌘R)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>刷新</span>
+      </button>
+      <button type="button" id="settingsBtn" class="btn btn-dark" title="设置（同步跟随开关、TeX Live 路径等）">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+      <button type="button" id="copyPromptBtn" class="btn btn-dark" title="复制当前项目的 AI 同步指令（支持 Claude Code / Cursor / Codex / Antigravity 等 AI 助手）">复制 AI 同步指令</button>
+      <button type="button" id="compileBtn" class="btn btn-primary" title="快捷键 Cmd/Ctrl + Enter">编译 PDF</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- Left Sidebar: Projects Library | Sections | File Tree -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-tabs">
+        <button type="button" id="tabProjectsBtn">项目库</button>
+        <button type="button" id="tabSectionsBtn" class="active">论文章节</button>
+        <button type="button" id="tabFilesBtn">文件树</button>
+      </div>
+
+      <!-- Tab 1: Multi-Project Library & Nested Category Folders -->
+      <div id="projectsPanel" class="side-panel hidden">
+        <div class="side-toolbar">
+          <input type="text" id="projectSearchInput" class="side-search" placeholder="搜索论文 / 项目...">
+          <button type="button" id="newCategoryBtn" class="btn btn-xs" title="新建分类文件夹">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+          </button>
+          <button type="button" id="addProjectBtn" class="btn btn-primary btn-xs">+ 项目</button>
+        </div>
+        <div class="side-content" id="librarySidebarScroll">
+          <div class="cat-section" id="categoryTree"></div>
+          <div class="list-section-head">
+            <span id="projectListHeading">全部项目</span>
+            <span id="projectListCount" style="font-family:var(--font-mono);">0</span>
+          </div>
+          <div id="projectList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Bilingual Sections (1:1 Alignment) -->
+      <div id="sectionsPanel" class="side-panel">
+        <div class="side-toolbar" style="justify-content:space-between;">
+          <span id="secActiveProjectName" style="font-size:11.5px;font-weight:600;color:var(--ink-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">当前论文</span>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" id="quickAddSectionBtn" class="btn btn-xs" title="在当前论文中新建一节双语文件">+ 章节</button>
+            <button type="button" id="revealActiveProjBtn" class="btn btn-xs" title="在 Finder 中打开当前论文文件夹">Finder</button>
+          </div>
+        </div>
+        <div class="side-content">
+          <div class="side-group-title"><span>论文章节 (1:1 对照)</span></div>
+          <div id="sectionNav"></div>
+          <div class="side-group-title" style="margin-top:10px;"><span>工程核心文件 (LaTeX)</span></div>
+          <div id="extraNav"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Active Paper Real File Tree -->
+      <div id="filesPanel" class="side-panel hidden">
+        <div class="side-toolbar" style="justify-content:space-between;">
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="fsNewFileBtn" class="btn btn-xs" title="新建文件">+ 文件</button>
+            <button type="button" id="fsNewFolderBtn" class="btn btn-xs" title="新建文件夹">+ 目录</button>
+          </div>
+          <div style="display:flex;gap:3px;">
+            <button type="button" id="fsToggleBuildBtn" class="btn btn-ghost btn-xs" title="显示或隐藏 build/ 编译输出目录">build</button>
+            <button type="button" id="fsRefreshBtn" class="btn btn-ghost btn-icon-sm" title="刷新文件树">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+            <button type="button" id="fsRevealRootBtn" class="btn btn-ghost btn-icon-sm" title="在 Finder 中打开项目根目录">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="side-content">
+          <div class="tree-root-drop" id="treeRootDrop" data-drop-dir="" title="拖拽文件或文件夹到此可移回项目根目录">
+            <span id="treeRootLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">/</span>
+            <span style="font-size:10px;flex-shrink:0;">根目录</span>
+          </div>
+          <div id="fileTreeRoot"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Workspace Panes -->
+    <div class="workspace">
+      <!-- Left Pane: Chinese -->
+      <section class="pane" id="zhPane">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span id="zhPaneTitle">中文对照稿</span>
+            <span class="file-chip" id="zhFileChip">zh/introduction.md</span>
+          </div>
+          <div class="pane-tools">
+            <div class="segmented" style="background:#e2e8f0;">
+              <button type="button" id="zhViewCardsBtn" class="active" style="color:#1e293b;">分段卡片</button>
+              <button type="button" id="zhViewRawBtn" style="color:#475569;">Markdown 源码</button>
+            </div>
+            <button type="button" id="markSectionSyncedBtn" class="btn btn-xs" style="display:none;" title="将本节标记为中英文已对齐">标为已同步</button>
+            <button type="button" id="saveZhBtn" class="btn btn-xs" title="快捷键 Cmd/Ctrl + S">保存中文</button>
+          </div>
+        </div>
+        <div class="pane-body" id="zhPaneBody"></div>
+      </section>
+
+      <!-- Middle Pane: LaTeX / Arbitrary Text File Editor -->
+      <section class="pane hidden" id="texPane">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span id="texPaneTitle">英文 LaTeX 源码</span>
+            <span class="file-chip" id="texFileChip">sections/introduction.tex</span>
+          </div>
+          <div class="pane-tools">
+            <div class="segmented" id="texViewSwitch" style="background:#e2e8f0;">
+              <button type="button" id="texViewCardsBtn" class="active" style="color:#1e293b;">@block 对照</button>
+              <button type="button" id="texViewRawBtn" style="color:#475569;">完整源码</button>
+            </div>
+            <button type="button" id="saveTexBtn" class="btn btn-xs">保存 TeX</button>
+          </div>
+        </div>
+        <div class="pane-body" id="texPaneBody"></div>
+      </section>
+
+      <!-- Right Pane: PDF (Offline PDF.js with 3-way sync) -->
+      <section class="pane" id="pdfPane">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span>编译 PDF 预览</span>
+            <span class="file-chip" id="pdfMetaChip">加载中...</span>
+          </div>
+          <div class="pane-tools">
+            <button type="button" id="pdfPrevPageBtn" class="btn btn-ghost btn-icon-sm" title="上一页">‹</button>
+            <input type="text" id="pdfPageInput" class="pdf-page-input" value="1" title="输入页码后回车跳转">
+            <span id="pdfPageTotal" class="pdf-page-total">/ 0</span>
+            <button type="button" id="pdfNextPageBtn" class="btn btn-ghost btn-icon-sm" title="下一页">›</button>
+            <button type="button" id="pdfZoomOutBtn" class="btn btn-ghost btn-icon-sm" title="缩小">−</button>
+            <span id="pdfZoomLabel" class="pdf-zoom-label">100%</span>
+            <button type="button" id="pdfZoomInBtn" class="btn btn-ghost btn-icon-sm" title="放大">+</button>
+            <button type="button" id="pdfFitWidthBtn" class="btn btn-xs" title="适合栏宽">适宽</button>
+            <button type="button" id="syncScrollBtn" class="btn btn-xs sync-on" title="开启或关闭 中文 / TeX / PDF 同步跟随">联动: 开</button>
+            <button type="button" id="toggleLogBtn" class="btn btn-xs">编译日志</button>
+            <a id="openPdfLink" href="/api/pdf" target="_blank" class="btn btn-xs" style="text-decoration:none;">新窗口打开</a>
+          </div>
+        </div>
+        <div class="pane-body pdf-wrap">
+          <div id="pdfContainer" class="pdf-container"></div>
+          <div id="buildLogDrawer" class="build-log-drawer hidden">
+            <div class="log-bar">
+              <span id="logSummary">LaTeX Build Log</span>
+              <button type="button" id="closeLogBtn" class="btn btn-xs btn-dark">关闭</button>
+            </div>
+            <pre id="buildLogPre" class="log-pre"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- All Annotations Modal -->
+<div id="annModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>全部批注与待同步中文改动</span>
+      <button type="button" class="btn btn-xs" data-close-modal="annModal">关闭</button>
+    </div>
+    <div class="modal-body" id="annModalBody"></div>
+  </div>
+</div>
+
+<!-- Category Create / Rename Modal -->
+<div id="categoryModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span id="categoryModalTitle">新建分类文件夹</span>
+      <button type="button" class="btn btn-xs" data-close-modal="categoryModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>分类名称或子路径（对应本地 <code>library/</code> 下的真实文件夹，支持 <code>/</code> 建嵌套子目录）</label>
+        <input type="text" id="categoryNameInput" placeholder="例如：ACL 2026 或 LLM/Agents">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="categoryModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmCategoryBtn">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Move Project to Category Modal -->
+<div id="moveProjectModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span>移动论文项目到分类文件夹</span>
+      <button type="button" class="btn btn-xs" data-close-modal="moveProjectModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <p id="moveProjectTitleHint" style="margin:0 0 12px;font-size:12.5px;color:var(--ink-mid);"></p>
+      <div class="form-group">
+        <label>目标分类（对应本地 library/ 下的真实文件夹）</label>
+        <select id="moveProjectCategorySelect"></select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>或直接输入新分类路径（支持子目录，如 <code>ACL 2026/Drafts</code>）</label>
+        <input type="text" id="moveProjectNewCatInput" placeholder="留空则使用上方选择的分类">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="moveProjectModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmMoveProjectBtn">移动</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Link Project Modal -->
+<div id="addProjectModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span>添加论文项目</span>
+      <button type="button" class="btn btn-xs" data-close-modal="addProjectModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs" id="addProjectTabs">
+        <button type="button" data-aptab="link" class="active">关联 / 导入本地目录</button>
+        <button type="button" data-aptab="create">新建空白双语论文</button>
+      </div>
+
+      <!-- Link / Import Local Directory -->
+      <div id="ap-tab-link">
+        <div class="form-group">
+          <label>本地论文项目目录路径</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="linkProjectPathInput" placeholder="/path/to/your-paper">
+            <button type="button" class="btn" id="pickLinkDirBtn">选择目录</button>
+          </div>
+          <div class="form-hint">选择包含 <code>main.tex</code>、<code>sections/</code> 或论文源码的本地文件夹。</div>
+        </div>
+        <div class="form-group">
+          <label>显示名称（可选，留空自动从 main.tex 或目录名提取）</label>
+          <input type="text" id="linkProjectTitleInput" placeholder="例如：MyACL2026 / AgentBench">
+        </div>
+        <div class="form-group">
+          <label>副标题 / 投稿会议（可选）</label>
+          <input type="text" id="linkProjectSubInput" value="LaTeX 双语工作台">
+        </div>
+        <div class="form-group">
+          <label>归属分类文件夹</label>
+          <select id="linkProjectCatSelect"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>接入方式</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="linkMode" value="link" checked>
+              <div>
+                <strong>原地关联（推荐，不复制文件）</strong>
+                <span>直接读写原目录中的论文源码，可自由归入分类文件夹；移除时仅取消关联，绝不删除原文件。</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="linkMode" value="copy">
+              <div>
+                <strong>复制到 PaperWriter 托管库</strong>
+                <span>将整个文件夹拷贝到 <code>library/</code> 内独立管理。</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Brand-New Bilingual Paper -->
+      <div id="ap-tab-create" style="display:none;">
+        <div class="form-group">
+          <label>论文项目名称</label>
+          <input type="text" id="newProjectTitleInput" placeholder="例如：MyNeurIPS2026">
+        </div>
+        <div class="form-group">
+          <label>副标题 / 投稿会议</label>
+          <input type="text" id="newProjectSubInput" value="LaTeX 双语工作台">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>归属分类文件夹</label>
+          <select id="newProjectCatSelect"></select>
+          <div class="form-hint">将在该分类文件夹下自动生成完整的 <code>main.tex</code>、<code>references.bib</code>、<code>sections/*.tex</code>、<code>zh/*.md</code> 与 <code>figures/</code> 结构。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="addProjectModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmAddProjectBtn">确定添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Project Modal -->
+<div id="renameProjectModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span>编辑论文项目信息</span>
+      <button type="button" class="btn btn-xs" data-close-modal="renameProjectModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>显示名称</label>
+        <input type="text" id="renameProjectTitleInput">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>副标题 / 投稿会议</label>
+        <input type="text" id="renameProjectSubInput">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="renameProjectModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmRenameProjectBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- File Tree FS Operation Modal (New File / New Folder / Rename / Move) -->
+<div id="fsModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span id="fsModalTitle">新建文件</span>
+      <button type="button" class="btn btn-xs" data-close-modal="fsModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="fsPathGroup" class="form-group">
+        <label id="fsPathLabel">相对路径</label>
+        <input type="text" id="fsPathInput" placeholder="例如：sections/discussion.tex">
+        <div class="form-hint" id="fsPathHint"></div>
+      </div>
+      <div id="fsPairedRow" class="form-group" style="display:none;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="fsCreatePairedZh" checked>
+          <span>同时在 <code>zh/</code> 下创建配对的中文 <code>@block</code> 对照文件</span>
+        </label>
+      </div>
+      <div id="fsMoveGroup" style="display:none;">
+        <p id="fsMoveHint" style="margin:0 0 10px;font-size:12.5px;color:var(--ink-mid);"></p>
+        <div class="form-group">
+          <label>选择目标文件夹</label>
+          <select id="fsMoveDestSelect"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>或直接输入目标相对目录（留空则使用上方选择）</label>
+          <input type="text" id="fsMoveDestCustomInput" placeholder="例如：sections 或 figures/raw">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="fsModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmFsModalBtn">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image / PDF Figure Preview Modal -->
+<div id="previewModal" class="modal-backdrop hidden">
+  <div class="modal-box lg">
+    <div class="modal-head">
+      <span id="previewModalTitle">文件预览</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-xs" id="previewRevealBtn">在 Finder 中定位</button>
+        <button type="button" class="btn btn-xs" data-close-modal="previewModal">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="previewModalBody" style="display:flex;flex-direction:column;"></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal-box sm">
+    <div class="modal-head">
+      <span>设置</span>
+      <button type="button" class="btn btn-xs" data-close-modal="settingsModal">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-switch-row">
+        <div class="setting-switch-info">
+          <div class="setting-switch-title">中文 / TeX / PDF 同步跟随</div>
+          <div class="setting-switch-desc">默认开启。切换章节、点击段落或滚动左侧中文、中间 LaTeX 或右侧论文 PDF 时，其余面板会自动平滑跟随对齐到对应内容；也可通过 PDF 工具栏「联动」按钮随时切换。</div>
+        </div>
+        <label class="toggle-switch" title="开启或关闭 中文 / TeX / PDF 同步跟随">
+          <input type="checkbox" id="syncScrollSettingToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>TeX Live 可执行文件目录（留空则自动检测；用于 latexmk 编译与 SyncTeX 精确定位）</label>
+        <input type="text" id="settingsTexliveInput" placeholder="留空自动检测，或填入如 /Library/TeX/texbin">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>托管项目库根目录（library/）</label>
+        <input type="text" id="settingsLibraryDirInput" readonly style="background:var(--surface-alt);color:var(--muted);">
+        <div class="form-hint">分类文件夹即该目录下的真实文件夹；关联项目直接原地读写原论文目录。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal="settingsModal">取消</button>
+      <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

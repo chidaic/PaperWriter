@@ -1,0 +1,28 @@
+% @block: exp-title
+\section{Experiments}
+
+% @block: exp-p1
+To verify the template layout, Table~\ref{tab:comparison} summarizes the qualitative differences between ad-hoc translation workflows, standard online \LaTeX{} editors, and local block-aligned bilingual drafting in PaperWriter Studio.
+
+% @block: exp-table
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Capability} & \textbf{Ad-hoc} & \textbf{Web TeX} & \textbf{PaperWriter} \\
+    \midrule
+    1:1 Bilingual Blocks   & No  & No      & Yes \\
+    Inline AI Annotations  & No  & Partial & Yes \\
+    Offline Local Privacy  & Yes & No      & Yes \\
+    3-Way SyncTeX Scroll   & No  & 2-Way   & Yes \\
+    Zero Runtime Deps      & --  & No      & Yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{Feature comparison across typical academic writing setups (illustrative example table).}
+  \label{tab:comparison}
+\end{table}
+
+% @block: exp-p2
+Because compilation executes locally via \texttt{latexmk -pdf -synctex=1 -outdir=build main.tex}, build artifacts remain isolated inside \texttt{build/} while the compiled \texttt{main.pdf} is served over HTTP byte-range streaming to the embedded offline PDF.js viewer. Even if \texttt{.synctex.gz} is absent, the viewer extracts page text geometry in the browser to align paragraphs smoothly across all three panes.

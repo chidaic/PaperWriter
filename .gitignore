@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+library/
+config/settings.json
+PaperWriter.app/
+dist/
+desktop_shell/build/
+*.log
